@@ -1,6 +1,6 @@
 [Unit]
-Description=Nomancry Product API Gateway
-Documentation=https://github.com/nomancry-inprod/nomancry
+Description=Nomancry Legacy C99 Product API Gateway (nc-gateway; see ncp-gateway for pure-NC)
+Documentation=https://github.com/nomancry-inprod/ncp-products
 After=network-online.target
 Wants=network-online.target
 

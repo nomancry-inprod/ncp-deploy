@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate YAML syntax
+        run: |
+          python3 - << 'EOF'
+          import pathlib, yaml
+          files = list(pathlib.Path("k8s").rglob("*.yaml")) + list(pathlib.Path(".github/workflows").glob("*.yml"))
+          for f in sorted(files):
+              docs = list(yaml.safe_load_all(f.read_text(encoding="utf-8")))
+              print(f"OK: {f} ({len(docs)} doc(s))")
+          EOF
+
+      - name: Check sentinel digest warning
+        run: |
+          if grep -rn "sha256:0000000000000000000000000000000000000000000000000000000000000000" k8s/; then
+            echo "::warning::Placeholder sha256 sentinel digest present in k8s/staging/prod-service-deployment.yaml; substitute before deploying."
+          fi
+
+      - name: Lint Dockerfiles with hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        continue-on-error: true
+        with:
+          dockerfile: Dockerfile

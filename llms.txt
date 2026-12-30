@@ -1,0 +1,16 @@
+# ncp-deploy
+
+> Container, systemd, and Kubernetes staging manifests for Nomancry services and legacy C99 daemons.
+
+## Contents
+
+- `Dockerfile`: static musl build for NC services on `distroless:nonroot`.
+- `Dockerfile.products`: multi-stage build for the 7 legacy C99 `nc-*` daemons (`ncp-products`).
+- `nc-gateway.service`: hardened systemd unit for legacy C99 `nc-gateway`.
+- `k8s/staging/`: Kubernetes staging soak manifests (`prod-service`, PostgreSQL 16, RBAC).
+
+## Links
+
+- README: https://github.com/nomancry-inprod/ncp-deploy/blob/main/README.md
+- Legacy C99 daemons: https://github.com/nomancry-inprod/ncp-products
+- Ecosystem portal: https://github.com/nomancry-inprod/.github
