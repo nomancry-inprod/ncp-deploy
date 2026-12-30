@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.jpg" alt="ncp-deploy" width="220" />
+</p>
+
 # ncp-deploy
 
 Deployment assets extracted from `nomancry/deploy` for Nomancry services and product daemons.
