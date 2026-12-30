@@ -1,7 +1,7 @@
 # Multi-stage hardened production Dockerfile for Nomancry Wave 8 product daemons.
 #
 # Stage 1 (builder): Compiles all 7 zero-dependency ISO C99 binaries via
-#                    Makefile.products (no -lm, no external runtime libraries).
+#                    Makefile.products from a context containing runtime/ (nomancry) and products/ (ncp-products).
 # Stage 2 (runtime): Minimal non-root Debian slim image ready for a read-only
 #                    root filesystem. Override ENTRYPOINT/CMD to run any of:
 #                      nc-gateway, nc-kv, nc-ledgerd,

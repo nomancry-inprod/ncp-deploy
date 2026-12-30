@@ -1,6 +1,6 @@
 # Multi-stage static musl build for Nomancry services on distroless:nonroot.
-# Build from the repository root:
-#   docker build -f deploy/Dockerfile --build-arg APP_SRC=examples/production_service/server.nc -t nc-service:latest .
+# Build from a multi-repo staging context containing nomancry/ and ncp-examples/ (copied to examples/):
+#   docker build -f ../ncp-deploy/Dockerfile --build-arg APP_SRC=examples/production_service/server.nc -t nc-service:latest .
 
 FROM rust:1.85-alpine AS builder
 
