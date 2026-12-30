@@ -1,0 +1,56 @@
+# Multi-stage hardened production Dockerfile for Nomancry Wave 8 product daemons.
+#
+# Stage 1 (builder): Compiles all 7 zero-dependency ISO C99 binaries via
+#                    Makefile.products (no -lm, no external runtime libraries).
+# Stage 2 (runtime): Minimal non-root Debian slim image ready for a read-only
+#                    root filesystem. Override ENTRYPOINT/CMD to run any of:
+#                      nc-gateway, nc-kv, nc-ledgerd,
+#                      nc-telemetryd, nc-searchd, nc-authd,
+#                      nc-mq
+
+FROM debian:bookworm-slim AS builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc \
+        libc6-dev \
+        make \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /src
+COPY Makefile.products ./
+COPY runtime/ ./runtime/
+COPY products/ ./products/
+
+RUN make -f Makefile.products CC=gcc all \
+    && make -f Makefile.products test
+
+FROM debian:bookworm-slim AS runtime
+
+# No external shared libraries required; create non-root system user/group.
+RUN groupadd --system --gid 10001 nc \
+    && useradd --system --uid 10001 --gid nc \
+        --home /var/lib/nc --shell /usr/sbin/nologin nc \
+    && mkdir -p /var/lib/nc \
+    && chown -R nc:nc /var/lib/nc \
+    && chmod 0750 /var/lib/nc
+
+COPY --from=builder --chmod=0555 /src/bin/nc-gateway    /usr/local/bin/nc-gateway
+COPY --from=builder --chmod=0555 /src/bin/nc-kv         /usr/local/bin/nc-kv
+COPY --from=builder --chmod=0555 /src/bin/nc-ledgerd    /usr/local/bin/nc-ledgerd
+COPY --from=builder --chmod=0555 /src/bin/nc-telemetryd /usr/local/bin/nc-telemetryd
+COPY --from=builder --chmod=0555 /src/bin/nc-searchd    /usr/local/bin/nc-searchd
+COPY --from=builder --chmod=0555 /src/bin/nc-authd      /usr/local/bin/nc-authd
+COPY --from=builder --chmod=0555 /src/bin/nc-mq         /usr/local/bin/nc-mq
+
+# Designed for: docker run --read-only --tmpfs /tmp -v nc_data:/var/lib/nc ...
+USER 10001:10001
+WORKDIR /var/lib/nc
+
+EXPOSE 8080
+
+STOPSIGNAL SIGTERM
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=5s --retries=3 \
+    CMD ["/usr/local/bin/nc-gateway", "--self-test"]
+
+ENTRYPOINT ["/usr/local/bin/nc-gateway"]

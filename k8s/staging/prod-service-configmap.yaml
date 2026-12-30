@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prod-service-config
+  namespace: nc-staging
+data:
+  BIND_HOST: "0.0.0.0"
+  PORT: "8080"
+  WORKERS: "4"
+  DB_POOL_SIZE: "16"
+  PGHOST: "postgres"
+  PGPORT: "5432"

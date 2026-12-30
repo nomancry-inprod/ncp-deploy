@@ -1,0 +1,43 @@
+[Unit]
+Description=Nomancry Product API Gateway
+Documentation=https://github.com/nomancry-inprod/nomancry
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=nc-gateway
+WorkingDirectory=/var/lib/nc-gateway
+EnvironmentFile=-/etc/nc/gateway.env
+ExecStart=/usr/local/bin/nc-gateway
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+
+# Resource limits
+MemoryMax=256M
+TasksMax=256
+
+# Hardening & sandboxing
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=nc-gateway
+
+[Install]
+WantedBy=multi-user.target

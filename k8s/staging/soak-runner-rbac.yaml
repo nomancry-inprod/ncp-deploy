@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: soak-runner
+  namespace: nc-staging
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: soak-runner-pod-reader
+  namespace: nc-staging
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: soak-runner-pod-reader
+  namespace: nc-staging
+subjects:
+  - kind: ServiceAccount
+    name: soak-runner
+    namespace: nc-staging
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: soak-runner-pod-reader
